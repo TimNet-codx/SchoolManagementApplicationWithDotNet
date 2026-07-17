@@ -1,0 +1,102 @@
+﻿@page "/departments-list"
+@using StudentsManagement.Shared.Models
+@inject NavigationManager navigation;
+@inject IJSRuntime JsRuntime
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Department List</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <p><a class="btn btn-success float-end" href="/add-department"> Add New Department </a></p>
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header"></div>
+                            @if (!AllDepartments.Any())
+                            {
+                                <p><em>Loading Department...</em></p>
+                            }
+                            @if (AllDepartments.Any())
+                            {
+                                <div class="card-body">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Id</th>
+                                                <th>Code</th>
+                                                <th>Name</th>
+                                                <th>Created Id</th>
+                                                <th>Created Date</th>
+                                                <th>Edit</th>
+                                                <th>Delete</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var department in AllDepartments)
+                                            {
+                                                <tr>
+                                                    <td>@department.Id</td>
+                                                    <td>@department.Code</td>
+                                                    <td>@department.Name</td>
+                                                    <td>@department.CreatedById</td>
+                                                    <td>@department.CreatedOn</td>
+                                                    <td>
+                                                        <a class="btn btn-success" href="/department/edit/@department.Id"> Edit </a>
+                                                    </td>
+                                                    <td>
+                                                        <a class="btn btn-danger" href="/department/delete/@department.Id"> Delete </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info"> There is not Departments List Available</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public List<Department> AllDepartments { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAllDepartments();
+    }
+
+    public async Task LoadAllDepartments()
+    {
+        var data = await DepartmentService.GetAllDepartmentAsync();
+        AllDepartments.Clear();
+
+        if (data is null) return;
+        foreach (var item in data)
+        {
+            AllDepartments.Add(item);
+        }
+    }
+
+    private void EditDepartment(int id)
+    {
+        navigation.NavigateTo($"/department/edit/{id}");
+    }
+
+    private async Task DeleteDepartment(int Id)
+    {
+        var result = await DepartmentService.DeleteDepartmentAsync(Id);
+        await LoadAllDepartments();
+    }
+
+}

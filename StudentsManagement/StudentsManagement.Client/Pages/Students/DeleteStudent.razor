@@ -1,0 +1,91 @@
+﻿@page "/student/delete/{id:int}"
+@using StudentsManagement.Shared.Models
+@* @using StudentsManagement.Client.Services *@
+@* @using StudentsManagement.Client.StudentRepository *@
+@* @inject IStudentRepository StudentService *@
+@inject NavigationManager navigation
+@* Delete Update *@
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Delete Students Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <table class="table">
+                            <tr>
+                                <th>First Name</th>
+                                <td>@studentObj.FirstName</td>
+                            </tr>
+                            <tr>
+                                <th>Middle Name</th>
+                                <td>@studentObj.MiddleName</td>
+                            </tr>
+                            <tr>
+                                <th>Last Name</th>
+                                <td>@studentObj.LastName</td>
+                            </tr>
+                            <tr>
+                                <th>Email Address</th>
+                                <td>@studentObj.EmailAddress</td>
+                            </tr>
+                            <tr>
+                                <th>Student Address</th>
+                                <td>@studentObj.Address</td>
+                            </tr>
+                            <tr>
+                                <th>Phone Number</th>
+                                <td>@studentObj.phoneNumber</td>
+                            </tr>
+                            <tr>
+                                <th>Country</th>
+                                <td>@studentObj.Country?.Name</td>
+                            </tr>
+                            <tr>
+                                <th>Gender</th>
+                                <td>@studentObj.Gender?.Description</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" @onclick="Delete"> Delete Student</button>
+                        <button type="button" class="btn btn-danger" @onclick="() => Cancel()" >Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public Student studentObj { get; set; } = new();
+
+    [Parameter]
+    public int id { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStudent();
+    }
+    public async Task LoadStudent()
+    {
+        studentObj = await StudentService.GetStudentByIdAsync(id);
+    }
+
+
+    protected async Task Delete()
+    {
+        var result = await StudentService.DeleteStudentAsync(id);
+        navigation.NavigateTo("/students-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/students-list");
+    }
+
+}

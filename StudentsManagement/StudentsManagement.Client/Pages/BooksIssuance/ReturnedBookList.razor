@@ -1,0 +1,92 @@
+﻿@page "/returnedBook-list"
+@using StudentsManagement.Shared.Models
+@inject NavigationManager navigation;
+@inject IJSRuntime JsRuntime
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Returned Book List</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header"></div>
+                            @if (!AllBookReturnHistory.Any())
+                            {
+                                <p><em>Loading Books...</em></p>
+                            }
+                            @if (AllBookReturnHistory.Any())
+                            {
+                                <div class="card-body">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Id</th>
+                                                <th>Issue Date</th>
+                                                <th>Due Date</th>
+                                                <th>Class Name</th>
+                                                <th>Student Name</th>
+                                                <th>Book Name</th>
+                                                <th>Return Date</th>
+                                                <th>Status</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var book in AllBookReturnHistory)
+                                            {
+                                                <tr>
+                                                    <td>@book.Id</td>
+                                                    <td>@book.IssueDate</td>
+                                                    <td>@book.DueDate</td>
+                                                    <td>@book.Class?.Description</td>
+                                                    <td>@book.Student?.FullName</td>
+                                                    <td>@book.Book?.Name</td>
+                                                    <td>@book.ReturnDate</td>
+                                                    <td class="text-success">@book.Status?.Code</td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info"> There is not Books Returned List Available</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public List<BookIssuance> AllBookReturnHistory { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAllBooksIssuanceHistory();
+    }
+
+    public async Task LoadAllBooksIssuanceHistory()
+    {
+        var data = await BooksIssuanceService.GetAllBookIssuanceAsync();
+        // var returnList = data.Where(r => r.ReturnDate != null);
+        var returnList = data.Where(x => x.Status.Code == "Returned");
+
+        AllBookReturnHistory.Clear();
+
+        if (returnList is null) return;
+        foreach (var item in returnList)
+        {
+            AllBookReturnHistory.Add(item);
+        }
+    }
+
+}

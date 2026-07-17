@@ -1,0 +1,75 @@
+﻿@page "/systemCodeDetail/delete/{id:int}"
+@using StudentsManagement.Shared.Models
+@* @using StudentsManagement.Client.Services
+@using StudentsManagement.Client.StudentRepository
+@inject ISystemCodeDetailRepository SystemCodeDetailService
+@inject ISystemCodeRepository SystemCodeService *@
+@inject NavigationManager navigation
+@* Delete Update *@
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Delete System Code Detail</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <table class="table">
+                            <tr>
+                                <th>Code</th>
+                                <td>@systemCodeDetailObj.Code</td>
+                            </tr>
+                            <tr>
+                                <th>Description</th>
+                                <td>@systemCodeDetailObj.Description</td>
+                            </tr>
+                            <tr>
+                                <th>System Code</th>
+                                <td>@systemCodeDetailObj.SystemCodeId</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" @onclick="Delete"> Delete System Code</button>
+                        <button type="button" class="btn btn-danger" @onclick="() => Cancel()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public SystemCodeDetail systemCodeDetailObj { get; set; } = new();
+    [Parameter]
+    public int id { get; set; }
+
+    List<SystemCode> SystemCodes = new List<SystemCode>();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSystemCodeDetail();
+    }
+    public async Task LoadSystemCodeDetail()
+    {
+        systemCodeDetailObj = await SystemCodeDetailService.GetByIdAsync(id);
+    }
+
+
+    protected async Task Delete()
+    {
+        var result = await SystemCodeDetailService.DeleteAsync(id);
+        navigation.NavigateTo("/systemCodesDetails-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/systemCodesDetails-list");
+    }
+
+}
+

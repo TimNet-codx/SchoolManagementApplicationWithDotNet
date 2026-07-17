@@ -1,0 +1,66 @@
+﻿@page "/department/delete/{id:int}"
+@using StudentsManagement.Shared.Models
+
+@inject NavigationManager navigation
+@* Delete Update *@
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Delete Department</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <table class="table">
+                            <tr>
+                                <th>Department Code</th>
+                                <td>@departmentObj.Code</td>
+                            </tr>
+                            <tr>
+                                <th>Department Name</th>
+                                <td>@departmentObj.Name</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" @onclick="Delete"> Delete Department</button>
+                        <button type="button" class="btn btn-danger" @onclick="() => Cancel()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public Department departmentObj { get; set; } = new();
+
+    [Parameter]
+    public int id { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDepartmentDetail();
+    }
+    public async Task LoadDepartmentDetail()
+    {
+        departmentObj = await DepartmentService.GetSingleDepartmentAsync(id);
+    }
+
+
+    protected async Task Delete()
+    {
+        var result = await DepartmentService.DeleteDepartmentAsync(id);
+        navigation.NavigateTo("/departments-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/departments-list");
+    }
+
+}

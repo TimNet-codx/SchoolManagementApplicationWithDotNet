@@ -1,0 +1,70 @@
+﻿@page "/book/delete/{id:int}"
+@using StudentsManagement.Shared.Models
+
+@inject NavigationManager navigation
+@* Delete Update *@
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Delete Book</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <table class="table">
+                            <tr>
+                                <th>Book Name</th>
+                                <td>@bookObj.Name</td>
+                            </tr>
+                            <tr>
+                                <th>Auther</th>
+                                <td>@bookObj.Auther</td>
+                            </tr>
+                            <tr>
+                                <th>No of Copy</th>
+                                <td>@bookObj.NoOfCopy</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" @onclick="Delete"> Delete Book</button>
+                        <button type="button" class="btn btn-danger" @onclick="() => Cancel()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public Book bookObj { get; set; } = new();
+
+    [Parameter]
+    public int id { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBookDetail();
+    }
+    public async Task LoadBookDetail()
+    {
+        bookObj = await BookService.GetSingleBookAsync(id);
+    }
+
+
+    protected async Task Delete()
+    {
+        var result = await BookService.DeleteBookAsync(id);
+        navigation.NavigateTo("/books-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/books-list");
+    }
+
+}

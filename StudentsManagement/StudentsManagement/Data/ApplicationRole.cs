@@ -1,0 +1,14 @@
+﻿using Microsoft.AspNetCore.Identity;
+namespace StudentsManagement.Data
+{
+    public class ApplicationRole : IdentityRole
+    {
+        public string? Description { get; set; } 
+        public string? CreatedById { get; set; }
+        public virtual ApplicationUser? CreatedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public string? ReviewedById { get; set; }
+        public ApplicationUser? ReviewedBy { get; set; }
+
+    }
+}

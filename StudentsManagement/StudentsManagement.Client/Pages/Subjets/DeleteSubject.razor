@@ -1,0 +1,66 @@
+﻿@page "/subject/delete/{id:int}"
+@using StudentsManagement.Shared.Models
+
+@inject NavigationManager navigation
+@* Delete Update *@
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Delete Subject</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <table class="table">
+                            <tr>
+                                <th>Code</th>
+                                <td>@subjectObj.Name</td>
+                            </tr>
+                            <tr>
+                                <th>Description</th>
+                                <td>@subjectObj.Description</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" @onclick="Delete"> Delete Subject</button>
+                        <button type="button" class="btn btn-danger" @onclick="() => Cancel()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public Subject subjectObj { get; set; } = new();
+
+    [Parameter]
+    public int id { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSubject();
+    }
+    public async Task LoadSubject()
+    {
+        subjectObj = await SubjectService.GetSingleSubjectAsync(id);
+    }
+
+
+    protected async Task Delete()
+    {
+        var result = await SubjectService.DeleteSubjectAsync(id);
+        navigation.NavigateTo("/subjects-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/subjects-list");
+    }
+
+}

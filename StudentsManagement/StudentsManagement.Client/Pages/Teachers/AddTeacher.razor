@@ -1,0 +1,173 @@
+﻿@page "/add-teacher"
+@using StudentsManagement.Shared.Models
+@inject NavigationManager navigation;
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Add New Teacher Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    <EditForm Model="teachObj" OnValidSubmit="CreateTeacher" FormName="addTeacher">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">First Name</label>
+                                        <InputText for="FirstName" class="form-control" @bind-Value="@teachObj.FirstName" />
+                                        <ValidationMessage For="() => teachObj.FirstName" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Middle Name</label>
+                                        <InputText for="MiddleName" class="form-control" @bind-Value="@teachObj.MiddleName" />
+                                        <ValidationMessage For="() => teachObj.MiddleName" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Last Name</label>
+                                        <InputText for="LastName" class="form-control" @bind-Value="@teachObj.LastName" />
+                                        <ValidationMessage For="() => teachObj.LastName" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Gender</label>
+                                        <InputSelect for="GenderId" class="form-control" @bind-Value="@teachObj.GenderId">
+                                            <option value="">Select Gender</option>
+                                            @if (Gender != null && Gender.Any())
+                                            {
+                                                @foreach (var sex in Gender)
+                                                {
+                                                    <option value="@sex.Id">@sex.Description</option>
+                                                }
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="() => teachObj.GenderId" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Marital Status</label>
+                                        <InputSelect for="MaritalStatusId" class="form-control" @bind-Value="@teachObj.MaritalStatusId">
+                                            <option value="">Select Marital Status</option>
+                                            @if (MaritalStatus != null && MaritalStatus.Any())
+                                            {
+                                                @foreach (var status in MaritalStatus)
+                                                {
+                                                    <option value="@status.Id">@status.Description</option>
+                                                }
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="() => teachObj.MaritalStatusId" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Email Address</label>
+                                        <InputText for="EmailAddress" class="form-control" @bind-Value="@teachObj.EmailAddress" />
+                                        <ValidationMessage For="() => teachObj.EmailAddress" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Address</label>
+                                        <InputText for="Address" class="form-control" @bind-Value="@teachObj.Address" />
+                                        <ValidationMessage For="() => teachObj.Address" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Phone Number</label>
+                                        <InputText for="PhoneNumber" class="form-control" @bind-Value="@teachObj.PhoneNumber" />
+                                        <ValidationMessage For="() => teachObj.PhoneNumber" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Facebook Link</label>
+                                        <InputText for="FacebookLink" class="form-control" @bind-Value="@teachObj.FacebookLink" />
+                                        <ValidationMessage For="() => teachObj.FacebookLink" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Twitter Link</label>
+                                        <InputText for="TwitterLink" class="form-control" @bind-Value="@teachObj.TwitterLink" />
+                                        <ValidationMessage For="() => teachObj.TwitterLink" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">LinkedIn Link</label>
+                                        <InputText for="LinkedInLink" class="form-control" @bind-Value="@teachObj.LinkedInLink" />
+                                        <ValidationMessage For="() => teachObj.LinkedInLink" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Designation</label>
+                                        <InputSelect for="DesignationId" class="form-control" @bind-Value="@teachObj.DesignationId">
+                                            <option value="">Select Designation</option>
+                                            @foreach (var type in Designations)
+                                            {
+                                                <option value="@type.Id">@type.Description</option>
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="() => teachObj.DesignationId" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="control-label">Date of Birth</label>
+                                        <InputDate for="DOB" class="form-control" @bind-Value="@teachObj.DOB" />
+                                        <ValidationMessage For="() => teachObj.DOB" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group mt-4">
+                                <button type="submit" class="btn btn-primary">Save Teacher</button>
+                                <button type="button" @onclick="() => Cancel()" class="btn btn-danger">Back to List</button>
+                            </div>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+
+    [SupplyParameterFromForm]
+    public Teacher teachObj { get; set; } = new();
+
+    List<SystemCodeDetail> Designations = new List<SystemCodeDetail>();
+
+    List<SystemCodeDetail> Gender = new List<SystemCodeDetail>();
+
+    List<SystemCodeDetail> MaritalStatus = new List<SystemCodeDetail>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Designations = await SystemCodeDetailService.GetByCodeAsync("Designation");
+        Gender = await SystemCodeDetailService.GetByCodeAsync("Gender");
+        MaritalStatus = await SystemCodeDetailService.GetByCodeAsync("MaritalStatus");
+    }
+
+    protected async Task CreateTeacher()
+    {
+        var result = await TeacherService.AddNewTeacherAsync(teachObj);
+        navigation.NavigateTo("/teachers-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/teachers-list");
+    }
+}

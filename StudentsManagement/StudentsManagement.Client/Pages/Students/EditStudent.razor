@@ -1,0 +1,156 @@
+﻿@page "/student/edit/{id:int}"
+@using StudentsManagement.Client.Services
+@using StudentsManagement.Shared.Models
+@* @using StudentsManagement.Client.StudentRepository
+@inject IStudentRepository StudentService
+@inject ISystemCodeDetailRepository SystemCodeDetailService *@
+
+@inject NavigationManager navigation
+@* Edit Update *@
+@rendermode InteractiveServer
+
+
+
+
+<h3>Update Student Details</h3>
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        <EditForm Model="studentObj" OnValidSubmit="UpdateStudent" FormName="updatestudent">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">First Name</label>
+                            <InputText for="FirstName" class="form-control" @bind-Value="@studentObj.FirstName" />
+                            <ValidationMessage For="() => studentObj.FirstName" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Middle Name</label>
+                            <InputText for="MiddleName" class="form-control" @bind-Value="@studentObj.MiddleName" />
+                            <ValidationMessage For="() => studentObj.MiddleName" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Last Name</label>
+                            <InputText for="LastName" class="form-control" @bind-Value="@studentObj.LastName" />
+                            <ValidationMessage For="() => studentObj.LastName" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Email Address</label>
+                            <InputText for="EmailAddress" class="form-control" @bind-Value="@studentObj.EmailAddress" />
+                            <ValidationMessage For="() => studentObj.EmailAddress" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Student Address</label>
+                            <InputText for="Address" class="form-control" @bind-Value="@studentObj.Address" />
+                            <ValidationMessage For="() => studentObj.Address" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Phone Number</label>
+                            <InputText for="phoneNumber" class="form-control" @bind-Value="@studentObj.phoneNumber" />
+                            <ValidationMessage For="() => studentObj.phoneNumber" />
+                        </div>
+                    </div>
+                  @*   <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Student Country</label>
+                            <InputText for="Country" class="form-control" @bind-Value="@studentObj.Country" />
+                            <ValidationMessage For="() => studentObj.Country" />
+                        </div>
+                    </div> *@
+
+                       <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Student Country</label>
+                            @* <InputText @bind-Value="@studentObj.Country" /> *@
+                            <InputSelect for="Country" class="form-control" @bind-Value="@studentObj.CountryId">
+                                <option value="">Select Country</option>
+                                @foreach(var country in Countries)
+                                {
+                                    <option value="@country.Id">@country.Name</option>
+
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="()=>studentObj.CountryId" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Student Gender</label>
+                            @* <InputText @bind-Value="@studentObj.Country" /> *@
+                            <InputSelect for="Country" class="form-control" @bind-Value="@studentObj.GenderId">
+                                <option value="">Select Gender</option>
+                                @if (Gender !=null && Gender.Any())
+                                {
+                                   @foreach (var sex in Gender)
+                                    {
+                                       <option value="@sex.Id">@sex.Description</option>
+                                    }
+                                }
+                               
+                            </InputSelect>
+                            <ValidationMessage For="() => studentObj.GenderId" />
+                        </div>
+                  </div>
+                     
+                </div>
+                <div class="form-group mt-4">
+                    <button type="submit" class="btn btn-primary">Update Student</button>
+                    <button type="submit" @onclick="() => Cancel()" class="btn btn-danger">Cancel</button>
+                </div>
+            </div>
+
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public Student studentObj { get; set; } = new();
+
+    public List<Country> Countries = new List<Country>();
+
+    public List<SystemCodeDetail> Gender = new List<SystemCodeDetail>();
+
+    [Parameter]
+    public int id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStudentDetails();
+    }
+
+    public async Task LoadStudentDetails()
+    {
+        studentObj = await StudentService.GetStudentByIdAsync(id);
+        Countries = await CountryService.GetAllAsync();
+        Gender = await SystemCodeDetailService.GetByCodeAsync("Gender");
+    }
+
+    protected async Task UpdateStudent()
+    {
+        var result = await StudentService.UpdateStudentAsync(studentObj);
+        // Log the result to the console
+        Console.WriteLine($"Student Updated successfully: {System.Text.Json.JsonSerializer.Serialize(result)}");
+        navigation.NavigateTo("/students-list");
+    }
+
+    public void Cancel()
+    {
+        navigation.NavigateTo("/students-list");
+    }
+
+
+}

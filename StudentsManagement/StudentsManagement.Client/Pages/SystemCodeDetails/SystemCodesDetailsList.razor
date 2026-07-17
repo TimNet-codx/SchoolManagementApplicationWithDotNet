@@ -1,0 +1,91 @@
+﻿@page "/systemCodesDetails-list"
+@using StudentsManagement.Shared.Models
+@inject NavigationManager navigation;
+@* @inject ISystemCodeDetailRepository SystemCodeDetailService
+@inject IJSRuntime JsRuntime *@
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">System Code Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <p><a class="btn btn-success float-end" href="/add-systemCodeDetail">Add New System Code Details</a></p>
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header"></div>
+                            @if (!AllSystemCodesDetails.Any())
+                            {
+                                <p><em>Loading System Codes Details...</em></p>
+                            }
+                            @if (AllSystemCodesDetails.Any())
+                            {
+                                <div class="card-body">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Id</th>
+                                                <th>Code</th>
+                                                <th>Description</th>
+                                                <th>System Code</th>
+                                                <th>Edit</th>
+                                                <th>Delete</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var sysCodeDetail in AllSystemCodesDetails)
+                                            {
+                                                <tr>
+                                                    <td>@sysCodeDetail.Id</td>
+                                                    <td>@sysCodeDetail.Code</td>
+                                                    <td>@sysCodeDetail.Description</td>
+                                                    <td>@sysCodeDetail.SystemCode?.Description</td>
+                                                    <td>
+                                                        <a class="btn btn-success" href="/systemCodeDetail/edit/@sysCodeDetail.Id"> Edit </a>
+                                                    </td>
+                                                    <td>
+                                                        <a class="btn btn-danger" href="/systemCodeDetail/delete/@sysCodeDetail.Id"> Delete </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info"> There is no System Codes Details List Availlable</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public List<SystemCodeDetail> AllSystemCodesDetails { get; set; } = new();
+
+
+    //public SystemCodeDetail systemCodeDetails = new SystemCodeDetail();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAllSystemCodesDetails();
+    }
+    public async Task LoadAllSystemCodesDetails()
+    {
+        var systemCodes = await SystemCodeDetailService.GetAllAsync();
+
+
+        if (systemCodes is null) return;
+
+        AllSystemCodesDetails.Clear();
+
+        AllSystemCodesDetails.AddRange(systemCodes);
+
+    }
+}

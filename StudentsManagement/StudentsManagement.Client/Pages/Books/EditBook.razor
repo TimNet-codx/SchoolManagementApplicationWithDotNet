@@ -1,0 +1,95 @@
+﻿@page "/book/edit/{id:int}"
+@using StudentsManagement.Shared.Models
+@inject NavigationManager navigation;
+@inject IJSRuntime JsRuntime
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Update Book Details</h3>
+            </div>
+            <div class="card-body">
+                <EditForm Model="bookObj" OnValidSubmit="UpdateBook" FormName="updateBook">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label">Book Name</label>
+                                    <InputText for="Name" class="form-control" @bind-Value="@bookObj.Name" />
+                                    <ValidationMessage For="() => bookObj.Name" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label">Book Auther</label>
+                                    <InputText for="Description" class="form-control" @bind-Value="@bookObj.Auther" />
+                                    <ValidationMessage For="() => bookObj.Auther" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label">No Of Copy</label>
+                                    <InputNumber for="Description" class="form-control" @bind-Value="@bookObj.NoOfCopy" />
+                                    <ValidationMessage For="() => bookObj.NoOfCopy" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label">Book Category</label>
+                                    <InputSelect for="BookCategoryId" class="form-control" @bind-Value="@bookObj.BookCategoryId">
+                                        <option value="">Select Category</option>
+                                        @foreach (var category in BookCategories)
+                                        {
+                                            <option value="@category.Id">@category.Description</option>
+                                        }
+
+                                    </InputSelect>
+                                    <ValidationMessage For="() => bookObj.BookCategoryId" />
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">Update Book</button>
+                            <button type="button" @onclick="() => Cancel()" class="btn btn-danger">Back to List</button>
+                        </div>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+    [SupplyParameterFromForm]
+    public Book bookObj { get; set; } = new();
+    [Parameter]
+    public int id { get; set; }
+
+    List<SystemCodeDetail> BookCategories = new List<SystemCodeDetail>();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBookDetails();
+        BookCategories = await SystemCodeDetailService.GetByCodeAsync("BookCategory");
+    }
+    public async Task LoadBookDetails()
+    {
+        bookObj = await BookService.GetSingleBookAsync(id);
+    }
+
+
+    protected async Task UpdateBook()
+    {
+        var result = await BookService.UpdateBookAsync(bookObj);
+        navigation.NavigateTo("/books-list");
+    }
+    public void Cancel()
+    {
+        navigation.NavigateTo("/books-list");
+    }
+}
